@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "captain650-kavach"
-version = "1.1.0"
+version = "1.2.0"
 description = "10,000 open-source red-team agents attack your AI chatbot before real users do"
 readme = "README.md"
 license = { text = "MIT" }

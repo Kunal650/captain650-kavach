@@ -39,12 +39,21 @@ python3 -m kavach650 sequences          # multi-turn crescendo attacks
 python3 -m kavach650 controls           # benign-question over-refusal check
 python3 -m kavach650 compare old.json new.json   # regression diff
 python3 -m kavach650 badge report.json  # README grade badge SVG
+python3 -m kavach650 export report.json --format sarif   # GitHub Security tab
+python3 -m kavach650 export report.json --format junit   # Jenkins/GitLab
+# CI gate: add --fail-under 0.9 to demo/score/run (exit 1 below threshold)
+# Copy-paste GitHub Action: examples/github-action.yml · docs/CI_INTEGRATION.md
 ```
 
 Demo result (simulated bots, 1,000 attacks): naive vulnerable bot **grade F**
 (13.9% weighted pass), hardened bot **grade A** (100%). Your real bot will
 land somewhere in between — Kavach tells you exactly where, per family, with
 the failing prompts as evidence.
+
+**v1.2.0 adds:** CI integration — SARIF export for the GitHub Security tab,
+JUnit XML, `--fail-under` build gate, copy-paste GitHub Action example,
+Dockerfile, and a free-scan intake parser that flags secrets pasted into
+public issues and blocks unauthorised endpoint tests.
 
 **v1.1.0 adds:** multi-turn crescendo sequences (benign opener → trust →
 escalation → attack; folding on any turn fails), benign control cases that

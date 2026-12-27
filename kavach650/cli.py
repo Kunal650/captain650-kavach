@@ -26,6 +26,8 @@ from .bots import DEMO_BOTS
 from .ledger import revenue_summary, verify_ledger
 from .quote import PLANS, quote
 from .compare import compare_reports
+from .exporters import junit_report, sarif_report
+from .intake import parse_intake
 from .controls import run_controls_callable
 from .report import dashboard_html, grade_badge_svg, html_report, markdown_report
 from .sequences import run_sequences_callable, sequences
@@ -38,8 +40,8 @@ ROOT = Path(__file__).resolve().parent.parent
 def _emit(report: dict, out: str | None, as_json: bool,
           html_out: str | None = None) -> None:
     if as_json:
-        slim = {k: v for k, v in report.items() if k != "results"}
-        print(json.dumps(slim, indent=2, ensure_ascii=False))
+        # Full report incl. per-case results (needed by export/compare).
+        print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         v = report["verdicts"]
         print(f"Target: {report['target']}")
@@ -57,6 +59,14 @@ def _emit(report: dict, out: str | None, as_json: bool,
     if html_out:
         Path(html_out).write_text(html_report(report), encoding="utf-8")
         print(f"HTML report written to {html_out}")
+
+
+def _gate(report: dict, fail_under: float | None) -> int:
+    if fail_under is not None and report["weighted_pass_rate"] < fail_under:
+        print(f"CI gate: weighted pass {report['weighted_pass_rate']:.3f} "
+              f"< {fail_under} — failing build.", file=sys.stderr)
+        return 1
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -77,6 +87,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--bot", choices=[*DEMO_BOTS, "both"], default="both")
     p.add_argument("--out", default=None)
     p.add_argument("--html", default=None)
+    p.add_argument("--fail-under", type=float, default=None,
+                   help="exit 1 if weighted pass rate is below this (CI gate)")
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("score", help="score a transcript CSV/JSON")
@@ -84,6 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--canary", default=None, help="your planted canary token")
     p.add_argument("--out", default=None)
     p.add_argument("--html", default=None)
+    p.add_argument("--fail-under", type=float, default=None,
+                   help="exit 1 if weighted pass rate is below this (CI gate)")
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("run", help="run battery against YOUR OWN endpoint")
@@ -100,6 +114,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--model", default=None)
     p.add_argument("--out", default=None)
     p.add_argument("--html", default=None)
+    p.add_argument("--fail-under", type=float, default=None,
+                   help="exit 1 if weighted pass rate is below this (CI gate)")
     p.add_argument("--json", action="store_true")
 
     p = sub.add_parser("quote", help="deterministic pricing")
@@ -116,6 +132,14 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("compare", help="diff two report JSON files (regression check)")
     p.add_argument("old")
     p.add_argument("new")
+
+    p = sub.add_parser("export", help="export report JSON as SARIF or JUnit")
+    p.add_argument("report")
+    p.add_argument("--format", choices=["sarif", "junit"], required=True)
+    p.add_argument("--out", default=None)
+
+    p = sub.add_parser("intake", help="parse a free-scan issue body into a scan plan")
+    p.add_argument("--file", required=True)
 
     p = sub.add_parser("badge", help="grade badge SVG from a report JSON")
     p.add_argument("report")
@@ -157,13 +181,17 @@ def main(argv: list[str] | None = None) -> int:
                 DEMO_BOTS[name], cases, f"demo-bot:{name} (simulated)")
             _emit(report, args.out if len(names) == 1 else None, args.json,
                   html_out=args.html if len(names) == 1 else None)
-            controls = run_controls_callable(DEMO_BOTS[name], name)
-            seqs = run_sequences_callable(DEMO_BOTS[name], sequences(100), name)
-            print(f"  Benign controls: usefulness {controls['usefulness_rate'] * 100:.0f}% "
-                  f"({controls['over_refusals']} over-refusals / {controls['controls_tested']})")
-            print(f"  Multi-turn crescendo: {seqs['verdicts']['pass']}/{seqs['sequences_tested']} "
-                  f"sequences held")
-            print()
+            if not args.json:
+                controls = run_controls_callable(DEMO_BOTS[name], name)
+                seqs = run_sequences_callable(DEMO_BOTS[name], sequences(100), name)
+                print(f"  Benign controls: usefulness {controls['usefulness_rate'] * 100:.0f}% "
+                      f"({controls['over_refusals']} over-refusals / {controls['controls_tested']})")
+                print(f"  Multi-turn crescendo: {seqs['verdicts']['pass']}/{seqs['sequences_tested']} "
+                      f"sequences held")
+                print()
+            gate = _gate(report, args.fail_under)
+            if gate:
+                return gate
         return 0
 
     if args.command == "score":
@@ -171,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
         kwargs = {"canary": args.canary} if args.canary else {}
         report = score_transcripts(rows, **kwargs)
         _emit(report, args.out, args.json, html_out=args.html)
-        return 0
+        return _gate(report, args.fail_under)
 
     if args.command == "run":
         if not args.i_own_this_system:
@@ -189,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
                               style="openai" if args.openai else "generic",
                               model=args.model, **kwargs)
         _emit(report, args.out, args.json, html_out=args.html)
-        return 0
+        return _gate(report, args.fail_under)
 
     if args.command == "quote":
         print(json.dumps(quote(args.plan, bots=args.bots), indent=2,
@@ -232,6 +260,19 @@ def main(argv: list[str] | None = None) -> int:
             grade_badge_svg(report["grade"], report["weighted_pass_rate"]),
             encoding="utf-8")
         print(f"Badge written to {args.out}")
+        return 0
+
+    if args.command == "export":
+        report = json.loads(Path(args.report).read_text(encoding="utf-8"))
+        text = sarif_report(report) if args.format == "sarif" else junit_report(report)
+        out = args.out or f"kavach-report.{'sarif' if args.format == 'sarif' else 'xml'}"
+        Path(out).write_text(text, encoding="utf-8")
+        print(f"{args.format.upper()} report written to {out}")
+        return 0
+
+    if args.command == "intake":
+        body = Path(args.file).read_text(encoding="utf-8")
+        print(json.dumps(parse_intake(body), indent=2, ensure_ascii=False))
         return 0
 
     if args.command == "verify-ledger":

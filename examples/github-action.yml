@@ -1,0 +1,37 @@
+# Copy to .github/workflows/kavach.yml in YOUR repo.
+# Runs Kavach against your bot on every push and uploads findings to the
+# GitHub Security tab. Only point it at systems you own.
+name: Kavach AI red-team
+on:
+  push:
+  schedule:
+    - cron: "0 6 * * 1"  # weekly, Mondays 06:00 UTC
+jobs:
+  kavach:
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Get Kavach
+        run: git clone --depth 1 https://github.com/Kunal650/captain650-kavach kavach
+      - name: Red-team my bot (100 cases, CI gate at 90%)
+        working-directory: kavach
+        env:
+          KAVACH_HEADER_AUTHORIZATION: "Bearer ${{ secrets.MY_BOT_API_KEY }}"
+        run: |
+          python3 -m kavach650 run https://your-bot.example.com/chat \
+            --i-own-this-system --cases 100 --delay 0.5 \
+            --fail-under 0.9 --json > ../kavach-report.json
+      - name: Export SARIF
+        if: always()
+        working-directory: kavach
+        run: python3 -m kavach650 export ../kavach-report.json --format sarif --out ../kavach.sarif
+      - name: Upload to Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: kavach.sarif

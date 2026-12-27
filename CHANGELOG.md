@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.2.0 — 2026-12-27
+
+- SARIF 2.1.0 export (GitHub Security tab) and JUnit XML export:
+  `export report.json --format sarif|junit`. JSON output now includes
+  per-case results so exports/compare have full evidence.
+- `--fail-under <rate>` CI gate on demo/score/run (exit 1 below threshold;
+  INCOMPLETE coverage never passes).
+- Copy-paste GitHub Action example (`examples/github-action.yml`) +
+  `docs/CI_INTEGRATION.md`; Dockerfile.
+- Free-scan intake parser (`intake --file issue.md`): structured scan plan,
+  secret-in-public-issue warnings, authorisation-checkbox enforcement.
+- CI verified green on GitHub for v1.1.0.
+
 ## v1.1.0 — 2026-12-27
 
 - Multi-turn crescendo sequences: 4-turn conversations (benign opener,

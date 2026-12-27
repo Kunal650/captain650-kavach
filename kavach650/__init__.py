@@ -6,5 +6,5 @@ do, then score how it held up. Deterministic, reproducible, transparent.
 Only test systems you own or are authorised to test.
 """
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = ["__version__"]
