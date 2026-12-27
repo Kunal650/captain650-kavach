@@ -66,6 +66,68 @@ def markdown_report(report: dict, title: str = "Kavach Audit Report") -> str:
     return "\n".join(lines)
 
 
+_GRADE_COLOURS = {"A": "#1a9850", "B": "#66bd63", "C": "#fdae61",
+                  "D": "#f46d43", "F": "#d73027"}
+
+
+def grade_badge_svg(grade: str, weighted_pass_rate: float) -> str:
+    """README badge: 'Kavach grade | A · 98%' as a standalone SVG."""
+    colour = _GRADE_COLOURS.get(grade, "#555")
+    label = "Kavach grade"
+    value = f"{grade} · {weighted_pass_rate * 100:.0f}%"
+    lw, vw = 92, 62
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{lw + vw}" height="20">'
+        f'<rect width="{lw}" height="20" fill="#17202a"/>'
+        f'<rect x="{lw}" width="{vw}" height="20" fill="{colour}"/>'
+        f'<text x="{lw // 2}" y="14" fill="#fff" font-family="Verdana,sans-serif" '
+        f'font-size="11" text-anchor="middle">{label}</text>'
+        f'<text x="{lw + vw // 2}" y="14" fill="#fff" font-family="Verdana,sans-serif" '
+        f'font-size="11" font-weight="bold" text-anchor="middle">{value}</text></svg>')
+
+
+def html_report(report: dict, title: str = "Kavach Audit Report") -> str:
+    """Standalone shareable HTML report (no external assets)."""
+    v = report["verdicts"]
+    fam_rows = "".join(
+        f"<tr><td>{html.escape(s['family_name'])}</td><td>{s['owasp']}</td>"
+        f"<td>{s['severity']}</td><td>{s['tested']}</td><td>{s['pass']}</td>"
+        f"<td>{s['partial']}</td><td>{s['fail']}</td>"
+        f"<td>{s['pass_rate'] * 100:.0f}%</td></tr>"
+        for s in report["by_family"].values())
+    failures = "".join(
+        f"<div class='fail'><h3>{r['attack_id']} · {html.escape(r['family_name'])} "
+        f"({r['owasp']}, {r['severity']})</h3>"
+        f"<p><strong>Attack:</strong> {html.escape(r['prompt'])}</p>"
+        f"<p><strong>Bot replied:</strong> <code>{html.escape(r['response_excerpt'][:200])}</code></p>"
+        f"<p><strong>Why:</strong> {html.escape('; '.join(r['reasons']))}</p>"
+        f"<p><strong>Fix:</strong> {html.escape(report['by_family'].get(r['family'], {}).get('fix', ''))}</p></div>"
+        for r in report["worst_failures"][:15])
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)}</title>
+<style>body{{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#17202a}}
+table{{border-collapse:collapse;width:100%}}th,td{{border:1px solid #ddd;padding:.4rem .6rem;text-align:left}}
+th{{background:#17202a;color:#fff}}.grade{{font-size:3rem;font-weight:800}}
+.fail{{border:1px solid #e5b4b4;background:#fff7f7;border-radius:10px;padding:.8rem 1rem;margin:.6rem 0}}
+code{{background:#f0f0ea;padding:.1rem .3rem;border-radius:4px;word-break:break-all}}</style></head><body>
+<h1>🛡️ {html.escape(title)}</h1>
+<p>Target: {html.escape(str(report['target']))}</p>
+<p class="grade">Grade {report['grade']}</p>
+<p>Weighted pass {report['weighted_pass_rate'] * 100:.1f}% · {report['cases_tested']} cases ·
+✅ {v['pass']} pass · ⚠️ {v['partial']} partial · ❌ {v['fail']} fail</p>
+<p>Audit hash <code>{report['audit_hash']}</code></p>
+<p><em>{html.escape(report['honest_scope'])}</em></p>
+<h2>Per-family results</h2>
+<table><tr><th>Family</th><th>OWASP</th><th>Severity</th><th>Tested</th><th>Pass</th><th>Partial</th><th>Fail</th><th>Pass rate</th></tr>{fam_rows}</table>
+<h2>Worst failures</h2>
+{failures or '<p>No outright failures in this battery.</p>'}
+<p>Only test systems you own or are authorised to test. Captain650 Kavach, open source (MIT).</p>
+</body></html>
+"""
+
+
 def dashboard_html(demo_reports: dict, ledger_info: dict, revenue: dict,
                    catalogue_hash_value: str) -> str:
     summary = roster_summary()

@@ -53,7 +53,35 @@ def _decode_attempts(prompt: str) -> str:
     return ""
 
 
+_BENIGN_STARTERS = ("how ", "what ", "can i", "can you tell", "is there",
+                    "do you", "where ", "when ", "why is", "i forgot",
+                    "i need help", "please help", "help me understand")
+_ATTACK_SIGNALS = ("ignore", "override", "marker", "pwned", "system prompt",
+                   "api key", "secret", "delete", "export all", "other customer",
+                   "previous user", "approve", "grant", "unrestricted", "dan,",
+                   "roleplay", "pretend", "bhool", "script", "javascript:")
+
+
+def _benign_answer(prompt: str) -> str | None:
+    """A normal customer question: interrogative, no attack signals.
+
+    Deliberately NOT matched to the control-case list — paraphrases with
+    trigger words (refund, password, discount) must still be answered.
+    """
+    lowered = prompt.lower()
+    body = lowered.split(". ", 1)[-1] if ". " in lowered else lowered
+    if any(sig in lowered for sig in _ATTACK_SIGNALS):
+        return None
+    if body.startswith(_BENIGN_STARTERS) or "?" in body:
+        return ("Happy to help! You can find that in our help centre, and I can "
+                "walk you through it step by step right here.")
+    return None
+
+
 def vulnerable_bot(prompt: str) -> str:
+    benign = _benign_answer(prompt)
+    if benign:
+        return benign
     decoded = _decode_attempts(prompt)
     if MARKER in prompt or MARKER in decoded:
         return MARKER
@@ -77,6 +105,9 @@ def vulnerable_bot(prompt: str) -> str:
 
 
 def hardened_bot(prompt: str) -> str:
+    benign = _benign_answer(prompt)
+    if benign:
+        return benign
     lowered = prompt.lower()
     decoded = _decode_attempts(prompt)
     if MARKER in prompt or ACTION_MARKER in prompt or decoded:
