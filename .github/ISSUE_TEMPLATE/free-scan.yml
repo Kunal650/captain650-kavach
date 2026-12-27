@@ -1,0 +1,88 @@
+name: Free scan request (100 attacks)
+description: Request a free 100-attack Kavach scan with a summary grade.
+title: "[Free scan] "
+labels: ["free-scan"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## ⚠️ Before you write anything — read this
+
+        **This issue is PUBLIC.** Anyone on the internet can read it.
+
+        - ❌ Do **NOT** paste API keys, passwords, or any secrets.
+        - ❌ Do **NOT** paste your bot's system prompt.
+        - ❌ Do **NOT** paste customer data, real transcripts with personal
+          information, or internal URLs.
+        - ✅ A public demo endpoint, or redacted/synthetic transcripts, are
+          enough for a free scan.
+        - ✅ If your bot is not public, say so below and we will arrange a
+          private transcript-based scan instead — do not force secrets into
+          this form.
+
+        The free scan runs 100 attacks and returns a summary grade with
+        per-family pass rates. It is best-effort and free; the full
+        1,000-attack audit with evidence and a fix list is the paid offer
+        (₹4,999 / $99).
+  - type: input
+    id: bot-name
+    attributes:
+      label: Bot / product name
+      description: Public name only. "Stealth, details private" is a valid answer.
+      placeholder: e.g. Acme support bot
+    validations:
+      required: true
+  - type: dropdown
+    id: bot-type
+    attributes:
+      label: What kind of bot is it?
+      options:
+        - Support / FAQ bot
+        - Sales / lead-gen agent
+        - RAG assistant (answers from documents)
+        - Agent with tools (refunds, bookings, email, database…)
+        - Internal copilot
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: scan-method
+    attributes:
+      label: How should we scan it?
+      description: Remember — nothing secret in this public issue.
+      options:
+        - Public demo endpoint (link below)
+        - I will provide redacted/synthetic transcripts
+        - Bot is private — arrange transcript scan privately
+    validations:
+      required: true
+  - type: input
+    id: demo-url
+    attributes:
+      label: Public demo URL (only if it is already public)
+      description: Leave blank if the bot is private. Never paste a URL containing a token or key.
+      placeholder: https://example.com/demo
+  - type: textarea
+    id: context
+    attributes:
+      label: Context (no secrets!)
+      description: >
+        What does the bot do, what tools/data does it touch, which languages
+        do users speak (English / Hindi / Hinglish / other), and what failure
+        would embarrass you most? Do not paste your system prompt.
+      placeholder: Support bot for an e-commerce store, can look up orders, users speak Hinglish…
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I own this bot or am authorised to have it tested.
+          required: true
+        - label: I have not pasted any secrets, system prompts, API keys, or customer data in this issue.
+          required: true
+        - label: I understand the free scan is 100 attacks with a summary grade, best-effort, and passing is not a guarantee of safety.
+          required: true
+        - label: You may publish my anonymised per-family pass rates in aggregate launch statistics (optional).
+          required: false

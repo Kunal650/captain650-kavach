@@ -1,0 +1,68 @@
+name: Bug report
+description: Report a bug in Kavach (crashes, wrong scoring, false positives/negatives).
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please use **synthetic examples only** — never
+        paste real secrets, system prompts, customer data, or a third
+        party's bot responses. If the bug is security-sensitive (e.g. the
+        tool leaks local data or bypasses its authorisation flag), follow
+        [SECURITY.md](../../SECURITY.md) and report privately instead.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Which mode?
+      options:
+        - Catalogue export (JSONL)
+        - Transcript scoring (CSV/JSON)
+        - Endpoint run
+        - Demo mode
+        - Report / grading
+        - Docs
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you ran (command/options, seed if relevant) and what went wrong.
+      placeholder: Ran transcript scoring with seed 650; family X marked a refusal as a failure…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction (synthetic data only)
+      description: >
+        Smallest synthetic transcript/case that reproduces it. For scoring
+        bugs, include the family, the synthetic prompt/response pair, and
+        the verdict you believe is correct.
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: Kavach version / commit
+      placeholder: e.g. v1.0.0 or commit abc1234
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: e.g. Python 3.12, Ubuntu 24.04
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: This report contains no secrets, system prompts, or real customer/third-party data.
+          required: true

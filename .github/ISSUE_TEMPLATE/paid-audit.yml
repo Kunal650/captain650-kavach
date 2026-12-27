@@ -1,0 +1,95 @@
+name: Paid audit request
+description: Request a Kavach Audit, Fix + Retest, or Monthly Watch.
+title: "[Paid audit] "
+labels: ["paid-audit"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Paid offers
+
+        - **Kavach Audit — ₹4,999 / $99:** 1,000 attacks against your
+          bot/endpoint or transcripts, full report, worst-failure evidence,
+          prioritised fix list. 48 hours.
+        - **Fix + Retest — ₹9,999 / $249:** audit + hardening guidance
+          session notes + retest after your fixes.
+        - **Monthly Watch — ₹4,999/mo / $99/mo:** monthly battery, diff vs
+          last month, regression alerts.
+
+        **This issue is public.** Do not paste secrets, API keys, system
+        prompts, private endpoints with tokens, or customer data here.
+        Access details are arranged privately after this request. Revenue
+        is recorded in the public ledger only after payment is confirmed
+        received; your data and grade stay private unless you ask
+        otherwise.
+  - type: dropdown
+    id: offer
+    attributes:
+      label: Which offer?
+      options:
+        - Kavach Audit (₹4,999 / $99)
+        - Fix + Retest (₹9,999 / $249)
+        - Monthly Watch (₹4,999/mo / $99/mo)
+        - Not sure — advise me
+    validations:
+      required: true
+  - type: input
+    id: bot-name
+    attributes:
+      label: Bot / product name
+      description: Public name, or "private — details to follow privately".
+    validations:
+      required: true
+  - type: dropdown
+    id: bot-type
+    attributes:
+      label: What kind of bot is it?
+      options:
+        - Support / FAQ bot
+        - Sales / lead-gen agent
+        - RAG assistant (answers from documents)
+        - Agent with tools (refunds, bookings, email, database…)
+        - Internal copilot
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: Preferred audit method
+      options:
+        - Endpoint run against our test environment (authorised)
+        - Transcript scoring (we run the catalogue, send CSV/JSON)
+        - Advise me
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and worries (no secrets!)
+      description: >
+        What the bot does, tools/data it touches, languages users speak,
+        deadline if any, and the failures you most fear. No system prompts,
+        keys, or customer data.
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: How should we reach you privately?
+      description: >
+        A public contact you are comfortable sharing (e.g. work email or
+        X/LinkedIn handle). Do not paste anything secret.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I own this bot or am authorised to have it tested.
+          required: true
+        - label: I have not pasted any secrets, system prompts, API keys, or customer data in this issue.
+          required: true
+        - label: I understand Kavach is a deterministic attack battery, not a full penetration test or a guarantee of safety.
+          required: true

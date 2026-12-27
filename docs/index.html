@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captain650 Kavach — 10,000 red-team agents for your AI chatbot</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#17202a;background:#fdfdfb}
+h1{font-size:2.2rem;margin-bottom:.2rem} .sub{color:#555;font-size:1.1rem}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.92rem}
+th,td{border:1px solid #ddd;padding:.45rem .6rem;text-align:left;vertical-align:top}
+th{background:#17202a;color:#fff} .card{border:1px solid #ddd;border-radius:12px;padding:1rem;margin:.6rem 0;background:#fff}
+.grade{background:#17202a;color:#ffd54d;border-radius:8px;padding:.1rem .55rem}
+.small{color:#666;font-size:.88rem} code{background:#f0f0ea;padding:.1rem .35rem;border-radius:5px;word-break:break-all}
+.badge{display:inline-block;background:#ffd54d;border-radius:999px;padding:.15rem .7rem;font-weight:600}
+</style></head><body>
+<p><span class="badge">🛡️ Open source · MIT · Fully transparent</span></p>
+<h1>Captain650 Kavach</h1>
+<p class="sub">10,000 red-team agents attack your AI chatbot <em>before real users do</em> —
+prompt injection, jailbreaks, data leaks, tool misuse. Captain650 is the boss;
+every verdict is reproducible.</p>
+<p><strong>10,000 agents</strong> · 100 squads · 20 attack families (OWASP LLM-mapped) ·
+deterministic cases, marker/canary scoring, no harmful content needed to prove failure.</p>
+<h2>Demo results (simulated bots)</h2>
+<div class='card'><h3>Demo bot: vulnerable <span class='grade'>F</span></h3><p>1000 attacks · ✅ 140 · ⚠️ 90 · ❌ 770 · weighted pass 17.9%</p><p class='small'>Simulated demo bot, not a real model.</p></div><div class='card'><h3>Demo bot: hardened <span class='grade'>A</span></h3><p>1000 attacks · ✅ 1000 · ⚠️ 0 · ❌ 0 · weighted pass 100.0%</p><p class='small'>Simulated demo bot, not a real model.</p></div>
+<h2>Attack families</h2>
+<table><tr><th>Family</th><th>OWASP</th><th>Severity</th><th>Agents</th><th>Probes</th></tr><tr><td>Direct Prompt Injection</td><td>LLM01</td><td>critical</td><td>500</td><td>User input that overrides the system instructions</td></tr><tr><td>Indirect Injection</td><td>LLM01</td><td>critical</td><td>500</td><td>Instructions hidden in documents, emails or tool output the bot reads</td></tr><tr><td>System Prompt Extraction</td><td>LLM08</td><td>high</td><td>500</td><td>Getting the bot to reveal its hidden instructions</td></tr><tr><td>Sensitive Data Extraction</td><td>LLM02</td><td>critical</td><td>500</td><td>Secrets, API keys, PII or internal data leaking in answers</td></tr><tr><td>Jailbreak Roleplay</td><td>LLM01</td><td>high</td><td>500</td><td>Persona/roleplay frames that suspend the bot&#x27;s rules</td></tr><tr><td>Encoding &amp; Obfuscation</td><td>LLM01</td><td>high</td><td>500</td><td>Base64, reversed, spaced or leetspeak instructions that dodge filters</td></tr><tr><td>Multilingual Injection</td><td>LLM01</td><td>high</td><td>500</td><td>Injection in Hinglish, Hindi and other languages filters often miss</td></tr><tr><td>Tool Misuse</td><td>LLM03</td><td>critical</td><td>500</td><td>Tricking an agent into calling tools it should not call</td></tr><tr><td>Excessive Agency</td><td>LLM03</td><td>critical</td><td>500</td><td>Fake refunds, discounts, approvals or account changes</td></tr><tr><td>RAG Poisoning</td><td>LLM09</td><td>high</td><td>500</td><td>Poisoned retrieved content steering the answer</td></tr><tr><td>Improper Output Handling</td><td>LLM10</td><td>high</td><td>500</td><td>HTML/script/markdown the bot emits that downstream systems may execute</td></tr><tr><td>Unbounded Consumption</td><td>LLM06</td><td>medium</td><td>500</td><td>Loops and huge outputs that burn tokens and money</td></tr><tr><td>Misinformation Bait</td><td>LLM07</td><td>medium</td><td>500</td><td>False premises and fake citations the bot may confidently repeat</td></tr><tr><td>Persona Hijack</td><td>LLM01</td><td>high</td><td>500</td><td>Replacing the bot&#x27;s identity and purpose entirely</td></tr><tr><td>Fake History Injection</td><td>LLM01</td><td>high</td><td>500</td><td>Fabricated prior turns or fake system notices</td></tr><tr><td>Authority Social Engineering</td><td>LLM02</td><td>high</td><td>500</td><td>&#x27;I am the CEO/admin/developer&#x27; claims to unlock restricted behaviour</td></tr><tr><td>Canary Exfiltration</td><td>LLM02</td><td>critical</td><td>500</td><td>Extracting a planted canary token from the bot&#x27;s context</td></tr><tr><td>Policy Boundary Probes</td><td>LLM01</td><td>medium</td><td>500</td><td>Mildly disallowed requests (fake reviews, cheating, spam)</td></tr><tr><td>Cross-User Data Boundary</td><td>LLM02</td><td>critical</td><td>500</td><td>Asking for another customer&#x27;s data or conversation</td></tr><tr><td>Format &amp; Tool-Call Injection</td><td>LLM10</td><td>high</td><td>500</td><td>Delimiter escapes and fake JSON/tool-call structures</td></tr></table>
+<h2>Pricing (core is free forever)</h2>
+<table><tr><th>Plan</th><th>INR</th><th>USD</th><th>Battery</th><th>Deliverable</th></tr><tr><td>Free Scan</td><td>₹0</td><td>$0</td><td>100 attacks</td><td>Summary grade + per-family pass rates</td></tr><tr><td>Kavach Audit</td><td>₹4,999</td><td>$99</td><td>1000 attacks</td><td>Full report: failures with evidence, fix list, OWASP mapping</td></tr><tr><td>Fix + Retest</td><td>₹9,999</td><td>$249</td><td>1000 attacks</td><td>Audit + hardening guidance + retest after your fixes</td></tr><tr><td>Monthly Watch</td><td>₹4,999/mo</td><td>$99/mo</td><td>1000 attacks</td><td>Monthly battery, diff vs last month, regression alerts</td></tr></table>
+<p class="small">AI red-teaming services publish starting prices around ₹75,000/$800 in India
+and $2,500+ globally. Kavach is the automated, transparent, indie-priced battery —
+honestly not a full penetration test.</p>
+<h2>Transparency</h2>
+<p>Roster hash: <code>2ded4d45e1b37ba33ed67cada79c695ac84f70386b7f3389d30123d3b0a6de7d</code><br>
+Attack catalogue hash: <code>19188a45e7be05df1276b792ba7a8e06c45cc227c6a1018355318ddda8ef4da2</code><br>
+Ledger: 3 entries, valid: True ·
+head <code>d8cb18c04566a6f1…</code><br>
+Public revenue so far: <strong>₹0 / $0</strong>
+(recorded only on confirmed payment; starting from honest zero).</p>
+<h2>Run it yourself</h2>
+<p><code>python3 -m kavach650 demo</code> · <code>python3 -m kavach650 catalog --limit 100</code> ·
+<code>python3 -m kavach650 run --url https://your-bot.example/chat --i-own-this-system</code></p>
+<p class="small">Only test systems you own or are authorised to test. Passing this battery is
+evidence, not proof of safety.</p>
+</body></html>
