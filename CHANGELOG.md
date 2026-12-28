@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.3.0 — 2026-12-28
+
+- Fix Pack generator (`fixpack report.json`): hardening guide with a
+  system-prompt security block tailored to failed families, worst-first
+  fix list and retest commands, plus generated Python/JS Kavach Guard
+  input/output filters (tested: blocks injection phrasing, redacts
+  secrets, strips executable markup). Defence-in-depth, honestly labelled.
+- v1.2.0 CI verified green on GitHub (commit 6122ba0).
+
 ## v1.2.0 — 2026-12-27
 
 - SARIF 2.1.0 export (GitHub Security tab) and JUnit XML export:

@@ -43,12 +43,19 @@ python3 -m kavach650 export report.json --format sarif   # GitHub Security tab
 python3 -m kavach650 export report.json --format junit   # Jenkins/GitLab
 # CI gate: add --fail-under 0.9 to demo/score/run (exit 1 below threshold)
 # Copy-paste GitHub Action: examples/github-action.yml · docs/CI_INTEGRATION.md
+python3 -m kavach650 fixpack report.json  # hardening guide + Python/JS guard code
 ```
 
 Demo result (simulated bots, 1,000 attacks): naive vulnerable bot **grade F**
 (13.9% weighted pass), hardened bot **grade A** (100%). Your real bot will
 land somewhere in between — Kavach tells you exactly where, per family, with
 the failing prompts as evidence.
+
+**v1.3.0 adds:** Fix Pack generator — from any report, generate a hardening
+guide (copy-paste system-prompt security block tailored to the families
+that failed, worst-first fix list, retest commands) plus deployable Python
+and JavaScript input/output guards. This is the Fix + Retest deliverable,
+automated and free in the open-source core.
 
 **v1.2.0 adds:** CI integration — SARIF export for the GitHub Security tab,
 JUnit XML, `--fail-under` build gate, copy-paste GitHub Action example,

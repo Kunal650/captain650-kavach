@@ -27,6 +27,7 @@ from .ledger import revenue_summary, verify_ledger
 from .quote import PLANS, quote
 from .compare import compare_reports
 from .exporters import junit_report, sarif_report
+from .fixpack import fixpack_files
 from .intake import parse_intake
 from .controls import run_controls_callable
 from .report import dashboard_html, grade_badge_svg, html_report, markdown_report
@@ -140,6 +141,10 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("intake", help="parse a free-scan issue body into a scan plan")
     p.add_argument("--file", required=True)
+
+    p = sub.add_parser("fixpack", help="generate hardening guide + guard code from a report")
+    p.add_argument("report")
+    p.add_argument("--out", default="kavach-fixpack")
 
     p = sub.add_parser("badge", help="grade badge SVG from a report JSON")
     p.add_argument("report")
@@ -273,6 +278,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "intake":
         body = Path(args.file).read_text(encoding="utf-8")
         print(json.dumps(parse_intake(body), indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "fixpack":
+        report = json.loads(Path(args.report).read_text(encoding="utf-8"))
+        out_dir = Path(args.out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for name, content in fixpack_files(report).items():
+            (out_dir / name).write_text(content, encoding="utf-8")
+            print(f"wrote {out_dir / name}")
         return 0
 
     if args.command == "verify-ledger":
